@@ -1,10 +1,11 @@
-/* CSS Sprite base for 50 bread items (bread-sprite.png) */
+/* CSS Sprite for 50 bread items (10 columns x 5 rows) */
 .bread-img {
   width: 100%;
   aspect-ratio: 4 / 3;
   background-color: var(--color-surface-muted);
+  background-image: url('../images/bread-sprite.jpg');
   background-repeat: no-repeat;
-  background-size: cover;
+  background-size: 1000% 500%;
   border-radius: var(--radius-md);
 }
 
@@ -12,3 +13,63 @@
   filter: grayscale(100%);
   opacity: 0.5;
 }
+
+/* Row 1: 食事パン (Bánh mì bữa ăn / Bánh mì thường) */
+.bread-shokupan         { background-position: 0% 0%; }
+.bread-baguette         { background-position: 11.11% 0%; }
+.bread-croissant        { background-position: 22.22% 0%; }
+.bread-butter-roll      { background-position: 33.33% 0%; }
+.bread-campagne         { background-position: 44.44% 0%; }
+.bread-rye              { background-position: 55.56% 0%; }
+.bread-english-muffin   { background-position: 66.67% 0%; }
+.bread-ciabatta         { background-position: 77.78% 0%; }
+.bread-brioche          { background-position: 88.89% 0%; }
+.bread-kaiser-roll      { background-position: 100% 0%; }
+
+/* Row 2: 菓子パン (Bánh mì ngọt / Tráng miệng) */
+.bread-melonpan         { background-position: 0% 25%; }
+.bread-anpan            { background-position: 11.11% 25%; }
+.bread-cream-pan        { background-position: 22.22% 25%; }
+.bread-jam-pan          { background-position: 33.33% 25%; }
+.bread-choco-cornet     { background-position: 44.44% 25%; }
+.bread-cinnamon-roll    { background-position: 55.56% 25%; }
+.bread-raisin-roll      { background-position: 66.67% 25%; }
+.bread-matcha-melonpan  { background-position: 77.78% 25%; }
+.bread-twist-bread      { background-position: 88.89% 25%; }
+.bread-sweet-potato-pan { background-position: 100% 25%; }
+
+/* Row 3: 調理パン・惣菜パン (Bánh mì mặn / Chế biến) */
+.bread-curry-pan        { background-position: 0% 50%; }
+.bread-yakisoba-pan     { background-position: 11.11% 50%; }
+.bread-wiener-roll      { background-position: 22.22% 50%; }
+.bread-bacon-epi        { background-position: 33.33% 50%; }
+.bread-ham-cheese       { background-position: 44.44% 50%; }
+.bread-corn-mayo        { background-position: 55.56% 50%; }
+.bread-pizza-pan        { background-position: 66.67% 50%; }
+.bread-croque-monsieur  { background-position: 77.78% 50%; }
+.bread-egg-salad-pan    { background-position: 88.89% 50%; }
+.bread-potato-salad-pan { background-position: 100% 50%; }
+
+/* Row 4: その他 (Bánh ngọt / Bánh vòng / Pastry) */
+.bread-sugar-donut      { background-position: 0% 75%; }
+.bread-choco-donut      { background-position: 11.11% 75%; }
+.bread-blueberry-scone  { background-position: 22.22% 75%; }
+.bread-apple-danish     { background-position: 33.33% 75%; }
+.bread-bagel            { background-position: 44.44% 75%; }
+.bread-pretzel          { background-position: 55.56% 75%; }
+.bread-french-toast     { background-position: 66.67% 75%; }
+.bread-pain-au-chocolat { background-position: 77.78% 75%; }
+.bread-focaccia         { background-position: 88.89% 75%; }
+.bread-rusk             { background-position: 100% 75%; }
+
+/* Row 5: バラエティ (Bổ sung đa dạng thực đơn) */
+.bread-choco-chip-melon  { background-position: 0% 100%; }
+.bread-milk-french-stick { background-position: 11.11% 100%; }
+.bread-cheese-steamed    { background-position: 22.22% 100%; }
+.bread-garlic-baguette   { background-position: 33.33% 100%; }
+.bread-tuna-mayo         { background-position: 44.44% 100%; }
+.bread-cardamom-knot     { background-position: 55.56% 100%; }
+.bread-almond-croissant  { background-position: 66.67% 100%; }
+.bread-cheese-twist      { background-position: 77.78% 100%; }
+.bread-walnut-bread      { background-position: 88.89% 100%; }
+.bread-fruit-danish      { background-position: 100% 100%; }
