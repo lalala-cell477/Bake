@@ -5,11 +5,12 @@
 --          lịch sử nhập kho và 8 đơn hàng mẫu (3 ngày) để test Dashboard/History.
 -- ============================================================================
 
--- LƯU Ý: Đổi 'defaultdb' thành tên database trên Aiven của bạn nếu khác (VD: bake_db)
+-- Database đích trên Aiven: bake_db
 USE bake_db;
 
 -- Xóa sạch dữ liệu cũ để có thể chạy lại script nhiều lần (Reset Demo Data)
 SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE order_sequences;
 TRUNCATE TABLE refunds;
 TRUNCATE TABLE order_details;
 TRUNCATE TABLE orders;
@@ -240,3 +241,11 @@ INSERT INTO order_details (order_id, line_no, product_id, product_name, unit_pri
 -- ----------------------------------------------------------------------------
 INSERT INTO refunds (order_id, refund_amount, refund_method, reason, reason_note, refunded_at) VALUES
   (4, 820, 'CASH', 'WRONG_ORDER', 'テイクアウトと誤登録のため全額返金', CONCAT(DATE_SUB(CURDATE(), INTERVAL 1 DAY), ' 14:35:00'));
+
+-- ----------------------------------------------------------------------------
+-- 8. order_sequences (注文採番：各日の最大 order_no と同期)
+-- ----------------------------------------------------------------------------
+INSERT INTO order_sequences (order_date, last_no) VALUES
+  (DATE_SUB(CURDATE(), INTERVAL 2 DAY), 2),
+  (DATE_SUB(CURDATE(), INTERVAL 1 DAY), 2),
+  (CURDATE(), 4);

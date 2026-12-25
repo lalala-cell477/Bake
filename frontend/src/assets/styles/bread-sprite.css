@@ -1,0 +1,14 @@
+/* CSS Sprite base for 50 bread items (bread-sprite.png) */
+.bread-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background-color: var(--color-surface-muted);
+  background-repeat: no-repeat;
+  background-size: cover;
+  border-radius: var(--radius-md);
+}
+
+.bread-img.out-of-stock {
+  filter: grayscale(100%);
+  opacity: 0.5;
+}

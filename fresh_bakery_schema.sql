@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS products (
     product_name      VARCHAR(50)  NOT NULL COMMENT '商品名',
     product_name_kana VARCHAR(100) NOT NULL COMMENT '商品名かな（ひらがな検索用）',
     price             INT          NOT NULL COMMENT '価格（税込・円）',
-    is_alcohol        TINYINT(1)   NOT NULL DEFAULT 0 COMMENT 'アルコールフラグ（1=アルコール）',
+    is_alcohol        TINYINT   NOT NULL DEFAULT 0 COMMENT 'アルコールフラグ（1=アルコール）',
     description       VARCHAR(200) NULL DEFAULT NULL COMMENT '商品説明',
     image_path        VARCHAR(255) NULL DEFAULT NULL COMMENT '画像パス',
     sold_out_date     DATE         NULL DEFAULT NULL COMMENT '売切日（ドリンクのみ使用）',
@@ -158,3 +158,13 @@ CREATE TABLE IF NOT EXISTS refunds (
         FOREIGN KEY (order_id) REFERENCES orders (order_id)
         ON UPDATE RESTRICT ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='返金';
+
+-- ----------------------------------------------------------------------------
+-- 8. order_sequences (注文採番)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS order_sequences (
+    order_date DATE     NOT NULL COMMENT '注文日（営業日）',
+    last_no    INT      NOT NULL DEFAULT 0 COMMENT '最終注文番号（当日採番済みの最大番号）',
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新日時（最終採番日時）',
+    PRIMARY KEY (order_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='注文採番';

@@ -6,11 +6,17 @@ node_modules/
 .env
 .env.*
 !.env.example
+!.env.development
 
 # Build output
+target/
 dist/
 build/
 coverage/
+
+# Secrets & Certificates (Aiven Cloud)
+*.pem
+application-local.yml
 
 # Logs
 logs/

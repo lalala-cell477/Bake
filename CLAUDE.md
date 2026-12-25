@@ -1,0 +1,15 @@
+@AGENTS.md
+
+## Mandatory Rules
+Before writing or modifying any code, strictly follow all rules below:
+- @.agents/rules/01-business-rules.md
+- @.agents/rules/02-backend-springboot.md
+- @.agents/rules/03-frontend-react.md
+
+## On-Demand Reference Docs
+Read the relevant files in `docs/` when implementing APIs, UI, DB entities, or specific screens:
+- `docs/01-api-contract-and-errors.md`
+- `docs/02-design-system.md`
+- `docs/03-db-reference.md`
+- `docs/04-shared-modules-and-git.md`
+- `docs/screens/` (Read ONLY the exact screen/popup/dialog spec for your assigned task)

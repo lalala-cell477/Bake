@@ -1,0 +1,41 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: fresh-bakery-backend
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/bake_db?useSSL=true&requireSSL=true&serverTimezone=Asia/Tokyo&connectionTimeZone=LOCAL&characterEncoding=utf8}
+    username: ${DB_USERNAME:avnadmin}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: ${APP_TIME_ZONE:}
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+bakery:
+  time-zone: ${APP_TIME_ZONE:}
+  eat-in-close-time: "20:30"
+  alcohol-start-time: "17:00"
+  low-stock-threshold: 5
+  stock-in-max: 30
+  store:
+    name: "FRESH BAKERY"
+    address: "東京都渋谷区神南1-2-3 ベーカリービル1F"
+    tel: "03-1234-5678"
+    registration-no: "T1234567890123"
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
