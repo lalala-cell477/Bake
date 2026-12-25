@@ -22,7 +22,7 @@ Tuyệt đối không tự ý cài thêm framework/thư viện thay thế ngoài
 | :--- | :--- |
 | **Backend (`backend/`)** | **Java 21**, **Maven**, **Spring Boot 3.3.5**, Spring Web, Spring Data JPA, Validation, Lombok, Swagger (Springdoc OpenAPI `2.6.0`). **KHÔNG dùng Spring Security / JWT.** |
 | **Frontend (`frontend/`)** | **Node.js 20.x**, **ReactJS (JavaScript `.jsx` / `.js` — KHÔNG dùng TypeScript)**, Vite, React Router DOM, Axios, **Chart.js + `react-chartjs-2`**. |
-| **Styling & Assets** | **CSS Variables (`frontend/src/assets/styles/main.css`) + CSS theo component (KHÔNG dùng Tailwind CSS)**. Ảnh 50 loại bánh dùng CSS Sprite (`bread-sprite.css` + `bread-sprite.png`). |
+| **Styling & Assets** | **CSS Variables (`frontend/src/assets/styles/main.css`) + CSS theo component (KHÔNG dùng Tailwind CSS)**. Ảnh 50 loại bánh dùng CSS Sprite (`bread-sprite.css` + `bread-sprite.jpg`). |
 | **Database** | **MySQL 8.0 (Aiven Cloud)** — Database name: **`bake_db`** (`utf8mb4` / `utf8mb4_unicode_ci`), `ddl-auto: none`, `connectionTimeZone=LOCAL`. |
 | **API Base URL** | **`http://localhost:8080/api/v1`** (CORS mở cho `http://localhost:5173`). |
 
