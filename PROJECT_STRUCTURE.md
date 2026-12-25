@@ -1,6 +1,6 @@
 # Project Structure — FRESH BAKERY
 
-> **Nguồn chuẩn:** Đồng bộ 100% với `agents_md_fresh_bakery.md` (`AGENTS.md`), `claude_md_fresh_bakery.md` (`CLAUDE.md`), bộ rules trong `rules/` (`backend_coding_rules`, `business_rules_domain_invariants`, `frontend_coding_rules`), `docs/01` ~ `docs/05`, `fresh_bakery_schema.sql` và `seed.sql`.
+> **Nguồn chuẩn:** Đồng bộ 100% với `agents_md_fresh_bakery.md` (`AGENTS.md`), `claude_md_fresh_bakery.md` (`CLAUDE.md`), bộ rules trong `rules/` (`backend_coding_rules`, `business_rules_domain_invariants`, `frontend_coding_rules`), `docs/01` ~ `docs/05`, `Database_FreshBakery.sql` và `Database_Sample_Test.sql`.
 >
 > **Locked Tech Stack:**
 > - **Backend (`backend/`):** Java 21, Maven, Spring Boot 3.3.5, Spring Web, Spring Data JPA, Validation, Lombok, Springdoc OpenAPI `2.6.0`. **Không** Spring Security/JWT, **không** Docker. Root package: **`com.project.app`**.
@@ -15,22 +15,22 @@
 fresh-bakery/
 ├── AGENTS.md                                   # (Đổi tên từ agents_md_fresh_bakery.md để Antigravity/Codex tự nạp)
 ├── CLAUDE.md                                   # (Đổi tên từ claude_md_fresh_bakery.md để Claude Code tự nạp)
+├── PROJECT_STRUCTURE.md                        # Cấu trúc thư mục dự án (file này)
 ├── .agents/
 │   └── rules/                                  # (Di chuyển/đổi tên từ thư mục rules/ để AI tự nạp đúng đường dẫn)
 │       ├── 01-business-rules.md                # <- rules/business_rules_domain_invariants_fresh_bakery.md
 │       ├── 02-backend-springboot.md            # <- rules/backend_coding_rules_fresh_bakery.md
 │       └── 03-frontend-react.md                # <- rules/frontend_coding_rules_fresh_bakery_reactjs.md
 │
-├── fresh_bakery_schema.sql                     # DDL 8 bảng bake_db
-├── seed.sql                                    # Dữ liệu mẫu (5 danh mục, 60 SP, 8 đơn mẫu)
+├── Database_FreshBakery.sql                    # DDL 8 bảng bake_db
+├── Database_Sample_Test.sql                    # Dữ liệu mẫu (5 danh mục, 60 SP, 8 đơn mẫu)
 │
 ├── docs/
-│   ├── 01. Api_contract_error_code_catalog_fresh_bakery.md
-│   ├── 02. Global_design_system_ui_standards_fresh_bakery.md
-│   ├── 03. Database_reference_fresh_bakery.md
-│   ├── 04. Shared_modules_ownership_git_workflow_fresh_bakery.md
-│   ├── 05. Ai_coding_guide_fresh_bakery.md
-│   ├── 06. Project_structure_fresh_bakery.md
+│   ├── 01-api-contract-and-errors.md
+│   ├── 02-design-system.md
+│   ├── 03-db-reference.md
+│   ├── 04-shared-modules-and-git.md
+│   ├── 05-ai-coding-guide.md
 │   └── screens/                                # Spec chi tiết từng màn (COM-01, SCR-01~04, POP-01~09, DLG-01~04)
 │
 ├── backend/                                    # Spring Boot 3.3.5 (Java 21 + Maven)
@@ -170,7 +170,7 @@ frontend/
     │
     ├── assets/
     │   ├── images/
-    │   │   ├── bread-sprite.png                # Ảnh sprite 50 loại bánh
+    │   │   ├── bread-sprite.jpg                # Ảnh sprite 50 loại bánh
     │   │   └── drinks/                         # Ảnh 10 loại đồ uống
     │   └── styles/
     │       ├── main.css                        # [Shared Base] CSS Variables & Global Styles

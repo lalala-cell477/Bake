@@ -12,7 +12,7 @@ glob: "frontend/src/**/*.{js,jsx,css}"
 ```text
 frontend/src/
 ├── assets/
-│   ├── images/          # bread-sprite.png, ảnh đồ uống (/images/drinks/...)
+│   ├── images/          # bread-sprite.jpg, ảnh đồ uống (/images/drinks/...)
 │   └── styles/          # main.css (CSS Variables + class chung), bread-sprite.css (50 ô bánh)
 ├── components/
 │   ├── common/          # Header.jsx (COM-01), ConfirmDialog.jsx (DLG-01~04), Toast.jsx, Modal.jsx

@@ -4,7 +4,7 @@
 | :--- | :--- |
 | Loại | Component dùng chung (hiển thị trên SCR-01 ~ SCR-04) |
 | API | `API-14 GET /header/badges` (kèm giờ server) |
-| Component đề xuất | `components/common/AppHeader.vue` |
+| Component đề xuất | `components/common/Header.jsx` |
 
 ## 1. Bố cục
 ```
@@ -17,11 +17,13 @@
 | 1 | Logo + tên hệ thống | Bấm → về `SCR-01` |
 | 2 | Tab `注文登録` | → `SCR-01` |
 | 3 | Tab `注文履歴` + badge | → `SCR-02`. Badge = số đơn `未会計` hôm nay (đơn còn sót được tự động 取消 lúc 23:59, `R-16`) |
-| 4 | Tab `在庫一覧` + badge | → `SCR-03`. Badge = số loại **bánh** có tồn hôm nay ≤ 5 (`要発注` + `売切`). Đồ uống 売切 không tính |
+| 4 | Tab `在庫一覧` + badge | → `SCR-03`. Badge = số loại **bánh** có tồn hôm nay ≤ 5 (`要発注` + `売切`). Đồ uống 売切 không tính. Bánh chưa có dòng tồn hôm nay tính là 0 (`R-05`) nên cũng được đếm |
 | 5 | Tab `売上ダッシュボード` | → `SCR-04` |
 | 6 | Ngày giờ | `YYYY/MM/DD (曜) HH:mm`, theo **giờ server** (lấy lệch giờ lúc tải, tự tăng mỗi phút ở client) |
 
-- Tab đang mở: nền nâu, chữ trắng. Thứ tự tab cố định.
+- Tab đang mở: nền nâu, icon + chữ trắng. Tab thường: nền trắng, có viền. Thứ tự tab cố định.
+- Icon dùng SVG nét theo ảnh design (emoji ở mục 1 chỉ để minh họa).
+- Badge tròn đỏ `#EF4444`, đè lên góc trên bên phải của tab.
 - Badge: `0` → ẩn; `> 99` → `99+`. **Không có** pill `未会計 N件` bên phải.
 
 ## 3. Sự kiện
