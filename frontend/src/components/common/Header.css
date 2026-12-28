@@ -15,45 +15,75 @@
 .app-header-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  min-height: var(--touch-min);
   font-weight: 700;
   font-size: 16px;
   color: var(--color-espresso);
+  text-decoration: none;
   white-space: nowrap;
+}
+
+.app-header-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.app-header-icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
 }
 
 .app-header-nav {
   display: flex;
   align-items: center;
-  gap: 8px;
-  height: 100%;
+  gap: 12px;
 }
 
 .nav-tab {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 100%;
+  justify-content: center;
+  gap: 8px;
+  height: var(--touch-min);
   padding: 0 16px;
-  color: var(--color-text-sub);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 700;
   text-decoration: none;
-  font-weight: 500;
-  border-bottom: 3px solid transparent;
   white-space: nowrap;
 }
 
 .nav-tab:hover {
-  color: var(--color-espresso);
+  background: var(--color-primary-light);
 }
 
 .nav-tab.active {
-  color: var(--color-primary);
-  font-weight: 700;
-  border-bottom-color: var(--color-primary);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.app-header-brand:focus-visible,
+.nav-tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .nav-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -69,8 +99,39 @@
 }
 
 .app-header-clock {
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 700;
   color: var(--color-text);
   white-space: nowrap;
+}
+
+/* Màn hẹp 1024px: thu gọn để header không tràn ngang */
+@media (max-width: 1200px) {
+  .app-header {
+    padding: 0 16px;
+    gap: 12px;
+  }
+
+  .app-header-brand {
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .app-header-nav {
+    gap: 8px;
+  }
+
+  .nav-tab {
+    gap: 6px;
+    padding: 0 10px;
+  }
+
+  .app-header-clock {
+    padding: 8px;
+    font-size: 13px;
+  }
 }
