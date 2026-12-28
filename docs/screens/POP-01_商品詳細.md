@@ -9,18 +9,18 @@
 
 ## 1. Bố cục
 ```
-┌──────────────────────────────── × ┐
+┌ 商品詳細 ─────────────────────── × ┐
 │ [ảnh 4:3]                          │
-│ [残りわずか] [アルコール]             │
+│ [菓子パン] [残りわずか] [アルコール]    │
 │ メロンパン                          │
-│ ¥200 (税込)              在庫 3     │
-│ 外はサクサク、中はふんわり。           │
-│ 数量   [−] [ 1 ] [+]                │
-│        最大 3個まで                  │
-│ 備考（任意）                  0/50   │
+│ サクサクのクッキー生地とふわふわの中身    │
+│ ¥210 (税込)              在庫 3個    │
+│ [−]             1             [+]  │
+│            最大 3個まで              │
+│ 備考（任意）                         │
 │ [例：温めてください               ]   │
-├────────────────────────────────────┤
-│ [キャンセル]   [カートに追加（¥200）]  │
+│                              0/50  │
+│ [      カートに追加（¥210）        ]  │
 └────────────────────────────────────┘
 ```
 
@@ -28,15 +28,14 @@
 | # | Hạng mục | Loại | Bắt buộc | Nội dung / Validation |
 | :---: | :--- | :--- | :---: | :--- |
 | 1 | Ảnh | Image | — | Không có ảnh → ảnh placeholder |
-| 2 | Badge | Badge | — | `残りわずか` (tồn 1–5), `アルコール` |
-| 3 | Tên, giá | Text | — | `¥200 (税込)` |
-| 4 | `在庫 N` | Text | — | Chỉ bánh. Đồ uống: không hiện |
-| 5 | Mô tả | Text | — | `products.description`, tối đa 3 dòng |
+| 2 | Badge | Badge | — | Tên danh mục, `残りわずか` (tồn 1–5), `アルコール` |
+| 3 | Tên, giá | Text | — | `¥210 (税込)` |
+| 4 | `在庫 N個` | Text | — | Chỉ bánh. Đồ uống: không hiện |
+| 5 | Mô tả | Text | — | `products.description`, tối đa 3 dòng, nằm giữa tên và giá |
 | 6 | 数量 | Stepper | ✓ | Mặc định 1; min 1; max = tồn kho − số đã có trong giỏ (mọi dòng của SP này); đồ uống max 99 − số trong giỏ. Chỉ số nguyên |
 | 7 | Helper | Text | — | Bình thường: xám `最大 N個まで`; đạt max: cam `在庫の上限です（最大 N個）`; gõ quá max: đỏ + viền đỏ |
 | 8 | 備考（任意） | Input | — | Tối đa **50 ký tự**, placeholder `例：温めてください`, đếm `N/50`. Không có chip gợi ý. Trim khoảng trắng |
-| 9 | `キャンセル` | Secondary | — | Đóng, không thêm |
-| 10 | `カートに追加（¥N）` | Primary | — | Số tiền = giá × số lượng, cập nhật theo stepper. Disabled khi số lượng không hợp lệ |
+| 9 | `カートに追加（¥N）` | Primary | — | Rộng hết hàng (không có nút `キャンセル`). Số tiền = giá × số lượng, cập nhật theo stepper. Disabled khi số lượng không hợp lệ |
 
 ## 3. Sự kiện
 | Sự kiện | Xử lý |
