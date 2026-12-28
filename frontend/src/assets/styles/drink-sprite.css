@@ -1,0 +1,42 @@
+/* ============================================================================
+ * FRESH BAKERY - Drink Sprite Sheet CSS (5 cột × 2 hàng, tỷ lệ 5:2)
+ * Lưu ảnh lưới 10 đồ uống tại: assets/images/drink-sprite.png
+ * ============================================================================ */
+
+.drink-img {
+  display: inline-block;
+  width: 120px;                 /* Tùy chỉnh kích thước theo UI */
+  aspect-ratio: 1 / 1;          /* Đảm bảo khung luôn vuông */
+  background-image: url('../images/drink-sprite.png');
+  background-size: 500% 200%;   /* Lưới 5 cột x 2 hàng */
+  background-repeat: no-repeat;
+  background-position: calc(var(--col, 0) * 100% / 4) calc(var(--row, 0) * 100% / 1);
+  border-radius: 8px;
+  background-color: #ffffff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.drink-img:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Trạng thái bán hết trong ngày (sold_out_date = CURDATE()) */
+.drink-img.out-of-stock {
+  filter: grayscale(100%) opacity(40%);
+  cursor: not-allowed;
+}
+
+/* Hàng 1 (row = 0): 5 Đồ uống không cồn (Non-Alcohol / is_alcohol = 0) */
+.drink-hot-coffee   { --col: 0; --row: 0; }
+.drink-ice-coffee   { --col: 1; --row: 0; }
+.drink-cafe-latte   { --col: 2; --row: 0; }
+.drink-earl-grey    { --col: 3; --row: 0; }
+.drink-orange-juice { --col: 4; --row: 0; }
+
+/* Hàng 2 (row = 1): 5 Đồ uống có cồn (Alcohol / is_alcohol = 1, mở bán từ 17:00) */
+.drink-draft-beer   { --col: 0; --row: 1; }
+.drink-red-wine     { --col: 1; --row: 1; }
+.drink-white-wine   { --col: 2; --row: 1; }
+.drink-highball     { --col: 3; --row: 1; }
+.drink-lemon-sour   { --col: 4; --row: 1; }
