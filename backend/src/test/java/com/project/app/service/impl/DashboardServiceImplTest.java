@@ -2,8 +2,10 @@ package com.project.app.service.impl;
 
 import com.project.app.common.exception.BusinessException;
 import com.project.app.common.exception.ErrorCode;
+import com.project.app.config.BakeryProperties;
 import com.project.app.dto.response.DashboardProductsResponse;
 import com.project.app.dto.response.DashboardSummaryResponse;
+import com.project.app.dto.response.dashboard.HeaderBadgesResponse;
 import com.project.app.entity.Category;
 import com.project.app.entity.Order;
 import com.project.app.entity.OrderDetail;
@@ -21,6 +23,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
 
@@ -46,15 +49,60 @@ class DashboardServiceImplTest {
     @Mock
     private ProductRepository productRepository;
 
+    private BakeryProperties bakeryProperties;
     private DashboardServiceImpl service;
 
     @BeforeEach
     void setUp() {
+        bakeryProperties = new BakeryProperties();
         Clock fixedClock = Clock.fixed(
                 Instant.parse("2026-12-15T09:30:00Z"), // 2026-12-15 18:30 JST
                 ZONE
         );
-        service = new DashboardServiceImpl(orderRepository, orderDetailRepository, productRepository, fixedClock);
+        service = new DashboardServiceImpl(
+                orderRepository, orderDetailRepository, productRepository, bakeryProperties, fixedClock
+        );
+    }
+
+    private DashboardServiceImpl serviceAt(String instant) {
+        Clock clock = Clock.fixed(Instant.parse(instant), ZONE);
+        return new DashboardServiceImpl(
+                orderRepository, orderDetailRepository, productRepository, bakeryProperties, clock
+        );
+    }
+
+    @Test
+    void getHeaderBadges_shouldCountTodayWithConfiguredThreshold() {
+        bakeryProperties.setLowStockThreshold(7);
+        LocalDate today = LocalDate.of(2026, 12, 15);
+        when(orderRepository.countByOrderDateAndStatus(today, "UNPAID")).thenReturn(2L);
+        when(productRepository.countLowStockBreads(today, 7)).thenReturn(5L);
+
+        HeaderBadgesResponse result = serviceAt("2026-12-15T09:30:12Z").getHeaderBadges();
+
+        assertThat(result.getUnpaidOrderCount()).isEqualTo(2);
+        assertThat(result.getLowStockCount()).isEqualTo(5);
+        assertThat(result.getServerTime()).hasToString("2026-12-15T18:30:12+09:00");
+    }
+
+    @Test
+    void getHeaderBadges_shouldUseServerDateAfterMidnight() {
+        LocalDate serverToday = LocalDate.of(2026, 12, 16);
+        when(orderRepository.countByOrderDateAndStatus(serverToday, "UNPAID")).thenReturn(1L);
+        when(productRepository.countLowStockBreads(serverToday, 5)).thenReturn(3L);
+
+        HeaderBadgesResponse result = serviceAt("2026-12-15T15:00:00Z").getHeaderBadges();
+
+        assertThat(result.getUnpaidOrderCount()).isEqualTo(1);
+        assertThat(result.getLowStockCount()).isEqualTo(3);
+        assertThat(result.getServerTime().toLocalDate()).isEqualTo(serverToday);
+    }
+
+    @Test
+    void getServerTime_shouldReturnServerTimeWithOffsetWithoutFraction() {
+        OffsetDateTime result = serviceAt("2026-12-15T09:30:12.987Z").getServerTime().getServerTime();
+
+        assertThat(result).hasToString("2026-12-15T18:30:12+09:00");
     }
 
     @Test
@@ -235,7 +283,6 @@ class DashboardServiceImplTest {
                 .paidAt(LocalDateTime.of(2026, 12, 15, 12, 0))
                 .build();
 
-        // melon: 4 items, 840 yen; latte: 2 items, 840 yen (tie on amount -> melon wins by quantity)
         OrderDetail d1 = OrderDetail.builder().order(o1).product(melon).quantity(4).subtotal(840).build();
         OrderDetail d2 = OrderDetail.builder().order(o2).product(latte).quantity(2).subtotal(840).build();
 
@@ -259,7 +306,6 @@ class DashboardServiceImplTest {
         assertThat(result.getRanking().get(2).getSalesAmount()).isEqualTo(0);
         assertThat(result.getRanking().get(2).getQuantity()).isEqualTo(0);
 
-        // Only 2 products have sales -> auto series returns those 2
         assertThat(result.getSeries()).hasSize(2);
         assertThat(result.getSeries().get(0).getProductId()).isEqualTo(1);
         assertThat(result.getSeries().get(0).getSalesAmounts()).containsExactly(840, 0);

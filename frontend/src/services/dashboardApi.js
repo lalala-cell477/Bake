@@ -1,5 +1,11 @@
 import api from './api';
 
+/** API-14: Số đếm badge trên Header và giờ server. */
+export function getHeaderBadges() {
+  return api.get('/header/badges');
+}
+
+/** API-12: KPI và chuỗi thời gian doanh thu / số lượng bán. */
 export function getDashboardSummary({ from, to, productType = 'ALL' }, signal) {
   return api.get('/dashboard/summary', {
     params: { from, to, productType },
@@ -7,6 +13,7 @@ export function getDashboardSummary({ from, to, productType = 'ALL' }, signal) {
   });
 }
 
+/** API-13: Ranking và chuỗi doanh thu theo từng sản phẩm. */
 export function getDashboardProducts(
   {
     from,
