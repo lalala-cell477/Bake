@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import Toast from '../../components/common/Toast';
+import { useServerTime } from '../../context/ServerTimeContext';
 import { usePolling } from '../../hooks/usePolling';
 import { getMenu } from '../../services/orderApi';
 import { ERROR_MESSAGES } from '../../utils/constants';
+import { formatOrderNo } from '../../utils/format';
 import CartPanel from './CartPanel';
 import { filterProducts } from './menuFilter';
+import OrderConfirmModal from './OrderConfirmModal';
 import OrderIcon from './OrderIcon';
 import ProductCard from './ProductCard';
 import ProductDetailModal from './ProductDetailModal';
@@ -18,6 +21,7 @@ const MENU_POLLING_MS = 15000;
 export default function OrderPage() {
   const cart = useCart();
   const { diningType, setDiningType, clearCart } = cart;
+  const { refreshBadges } = useServerTime();
   const latestRequestId = useRef(0);
   const [menu, setMenu] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -25,6 +29,7 @@ export default function OrderPage() {
   const [keyword, setKeyword] = useState('');
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [toast, setToast] = useState(null);
 
   const loadMenu = useCallback(async () => {
@@ -46,7 +51,7 @@ export default function OrderPage() {
     loadMenu();
   }, [loadMenu]);
 
-  usePolling(loadMenu, MENU_POLLING_MS, clearDialogOpen);
+  usePolling(loadMenu, MENU_POLLING_MS, clearDialogOpen || confirmOpen);
 
   // R-06: từ 20:30 tự chuyển sang テイクアウト
   const eatInAvailable = menu?.eatInAvailable ?? true;
@@ -57,6 +62,15 @@ export default function OrderPage() {
   const productsById = useMemo(
     () => (menu ? new Map(menu.products.map((product) => [product.productId, product])) : null),
     [menu]
+  );
+  // Giá theo menu mới nhất để khớp với số tiền server tính. SP không còn trong menu thì giữ thông tin cũ
+  const cartItems = useMemo(
+    () =>
+      cart.items.map((item) => {
+        const product = productsById?.get(item.productId);
+        return product ? { ...item, price: product.price, isAlcohol: product.isAlcohol } : item;
+      }),
+    [cart.items, productsById]
   );
   const visibleProducts = useMemo(
     () => (menu ? filterProducts(menu.products, categoryId, keyword) : []),
@@ -85,8 +99,18 @@ export default function OrderPage() {
     loadMenu();
   };
 
-  // TODO(POP-02): mở popup 注文確定 khi làm API-02
-  const handleConfirm = () => showToast('準備中です');
+  const closeConfirm = () => {
+    setConfirmOpen(false);
+    loadMenu();
+  };
+
+  // TODO(POP-03): mở popup 会計 với order.orderId thay cho toast
+  const handleOrderCreated = (order) => {
+    clearCart();
+    closeConfirm();
+    refreshBadges();
+    showToast(`注文を確定しました（${formatOrderNo(order.orderNo)}）`);
+  };
 
   const renderProducts = () => {
     if (!menu) {
@@ -160,7 +184,7 @@ export default function OrderPage() {
       </section>
 
       <CartPanel
-        items={cart.items}
+        items={cartItems}
         diningType={diningType}
         eatInAvailable={eatInAvailable}
         productsById={productsById}
@@ -168,7 +192,7 @@ export default function OrderPage() {
         onChangeQuantity={cart.changeQuantity}
         onRemove={cart.removeItem}
         onClear={() => setClearDialogOpen(true)}
-        onConfirm={handleConfirm}
+        onConfirm={() => setConfirmOpen(true)}
       />
 
       {selectedProduct && (
@@ -183,6 +207,16 @@ export default function OrderPage() {
           }
           onAdd={handleAdd}
           onClose={closeDetail}
+        />
+      )}
+
+      {confirmOpen && (
+        <OrderConfirmModal
+          items={cartItems}
+          diningType={diningType}
+          onChangeItems={cart.replaceItems}
+          onSuccess={handleOrderCreated}
+          onClose={closeConfirm}
         />
       )}
 
