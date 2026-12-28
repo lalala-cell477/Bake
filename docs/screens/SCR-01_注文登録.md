@@ -34,7 +34,7 @@
 
 **Thứ tự card:** theo `sort_order` của category rồi sản phẩm; card `売切` luôn xuống **cuối**.
 **Ẩn:** đồ uống có cồn trước 17:00 (theo giờ server). Đến 17:00 tự hiện ở lần polling kế tiếp.
-**Ảnh:** bánh dùng class sprite trong `imagePath`; đồ uống dùng đường dẫn ảnh, chưa có ảnh thì hiện icon cốc.
+**Ảnh:** bánh dùng class sprite trong `imagePath`; đồ uống dùng ảnh ghép `drink-sprite.css`, FE đổi `imagePath` (`/images/drinks/hot-coffee.jpg`) thành class (`drink-hot-coffee`); món chưa có ảnh (`ホットミルク`) hiện icon cốc.
 
 ### 2.2. Panel giỏ hàng (phải, 420px)
 | # | Hạng mục | Loại | Nội dung |
