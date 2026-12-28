@@ -119,6 +119,8 @@ export default function HistoryPage() {
   });
   const [initialLoading, setInitialLoading] = useState(true);
   const [toast, setToast] = useState({ message: '', type: 'error' });
+  // Giữ nguyên tham chiếu: màn render lại mỗi giây theo đồng hồ, đổi hàm sẽ làm toast không tự ẩn
+  const closeToast = useCallback(() => setToast({ message: '', type: 'error' }), []);
   const [conflictBanner, setConflictBanner] = useState('');
   const [selectedOrderId, setSelectedOrderId] = useState(null);
 
@@ -149,6 +151,10 @@ export default function HistoryPage() {
         state.conflictMessage || 'この注文は他の端末で更新されました。最新状態をご確認ください。'
       );
       setSelectedOrderId(state.conflictOrderId);
+      navigate(location.pathname, { replace: true, state: null });
+    } else if (state?.toastMessage) {
+      // DLG-02: kết quả hủy đơn mở từ POP-03
+      setToast({ message: state.toastMessage, type: state.toastType });
       navigate(location.pathname, { replace: true, state: null });
     }
   }, [location.state, location.pathname, navigate]);
@@ -499,7 +505,7 @@ export default function HistoryPage() {
       <Toast
         message={toast.message}
         type={toast.type}
-        onClose={() => setToast({ message: '', type: 'error' })}
+        onClose={closeToast}
       />
     </section>
   );

@@ -1,9 +1,12 @@
 /** Công thức R-01, R-02, chỉ để hiển thị. Số chính thức do server tính ở API-02. */
+export function getTaxRate(item, diningType) {
+  return diningType === 'EAT_IN' || item.isAlcohol ? 10 : 8;
+}
+
 export function calculateTaxes(items, diningType) {
   const targets = { 8: 0, 10: 0 };
   items.forEach((item) => {
-    const rate = diningType === 'EAT_IN' || item.isAlcohol ? 10 : 8;
-    targets[rate] += item.price * item.quantity;
+    targets[getTaxRate(item, diningType)] += item.price * item.quantity;
   });
   return [8, 10]
     .filter((rate) => targets[rate] > 0)

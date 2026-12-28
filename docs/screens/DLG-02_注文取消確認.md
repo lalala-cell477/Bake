@@ -50,7 +50,7 @@
 | `取消する` thành công | Đóng DLG + POP-03, toast `注文を取消しました`, chuyển **SCR-02** (kể cả khi đang ở luồng SCR-01), reload danh sách + badge | Đóng DLG + POP-05, toast `注文を取消しました`, reload SCR-02 + badge |
 | `取消する` xung đột | Theo §6 | Theo §6 |
 
-**Tạm thời khi chưa có SCR-02** (mở từ POP-03): `取消する` thành công → đóng DLG + POP-03, **ở lại SCR-01**, tải lại menu và badge, toast `注文を取消しました`. Xung đột → đóng hết, ở lại SCR-01, toast lỗi theo `message` server trả về (POP-03 §4).
+**Tạm thời khi chưa có POP-05:** xung đột → sang SCR-02, hiện khung cảnh báo cam theo `message` server trả về (POP-03 §4), chưa mở chi tiết đơn.
 
 ## 5. Xử lý server (`API-04`) — 1 transaction
 > Đơn `未会計` luôn hủy được, không cần tick xác nhận: nhân viên chỉ lấy bánh khỏi kệ **sau khi in hóa đơn**, nên lúc chưa thanh toán bánh vẫn trên kệ (`R-09`).

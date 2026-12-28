@@ -44,9 +44,10 @@
 | `会計完了` | Gọi `API-03`. Thành công → đóng POP-03, mở `POP-04` (領収書) với nguồn mở tương ứng. Xung đột → `R-17` (đóng POP-03 → SCR-02 → POP-05 của đơn + cảnh báo), kể cả khi đang ở luồng SCR-01 |
 | `×` / `Esc` / `注文取消` | Mở `DLG-02` (không đóng ngay). Bấm overlay: không làm gì |
 
-**Tạm thời khi chưa có POP-04 và SCR-02** (popup mở từ SCR-01):
+**Tạm thời khi chưa có POP-04** (popup mở từ SCR-01):
 - `会計完了` thành công → đóng POP-03, tải lại menu và badge, toast `会計が完了しました（No.0042　お釣り ¥360）` (カード: không có phần お釣り).
-- Xung đột (`ORDER_STATUS_CONFLICT`) → đóng popup, ở lại SCR-01, tải lại menu và badge, toast lỗi theo `message` server trả về.
+
+**Tạm thời khi chưa có POP-05:** xung đột → sang SCR-02, hiện khung cảnh báo cam theo `message` server trả về, chưa mở chi tiết đơn.
 
 ## 4. Xử lý server (`API-03`)
 - Khóa dòng `orders` (`FOR UPDATE`); `status != UNPAID` → `409 ORDER_STATUS_CONFLICT` (`data.currentStatus`).
@@ -63,13 +64,14 @@ Response: `{ "orderId": 1042, "orderNo": "0042", "status": "PAID", "paymentMetho
 ## 5. DLG-02 注文取消確認
 Xem [DLG-02_注文取消確認.md](DLG-02_注文取消確認.md) (dùng chung với POP-05). Từ POP-03: `戻る` giữ số tiền đang nhập; `取消する` thành công → chuyển **SCR-02**.
 
-> Vì sao 中断 = 取消: đơn đã trừ kho lúc 注文確定; nếu để đơn 未会計 treo thì bánh bị giữ. Vì vậy POP-03 không có cách đóng mà để đơn treo — nhân viên phải 会計 hoặc 取消. Đơn 未会計 chỉ còn sót lại khi lỗi mạng / tắt trình duyệt, và được xử lý từ SCR-02 (POP-05 → `会計へ` hoặc `注文取消`). **Giới hạn đã biết:** khi chưa có SCR-02, F5 lúc đang mở POP-03 thì đơn không mở lại được, batch 23:59 tự hủy và không hoàn kho.
+> Vì sao 中断 = 取消: đơn đã trừ kho lúc 注文確定; nếu để đơn 未会計 treo thì bánh bị giữ. Vì vậy POP-03 không có cách đóng mà để đơn treo — nhân viên phải 会計 hoặc 取消. Đơn 未会計 chỉ còn sót lại khi lỗi mạng / tắt trình duyệt, và được xử lý từ SCR-02 (POP-05 → `会計へ` hoặc `注文取消`). **Giới hạn đã biết:** khi chưa có POP-05, F5 lúc đang mở POP-03 thì đơn không mở lại được, batch 23:59 tự hủy và không hoàn kho.
 
 ## 6. Lỗi
 | Lỗi | Hành vi |
 | :--- | :--- |
 | `ORDER_STATUS_CONFLICT` | Theo `R-17` (POP-05 §6) |
 | Mất mạng sau khi server đã 会計 | Bấm lại nhận `ORDER_STATUS_CONFLICT` với `currentStatus = PAID`, không thu tiền 2 lần |
+| `RESOURCE_NOT_FOUND` | Đóng popup, sang SCR-02, toast `注文が見つかりません。` |
 | `INSUFFICIENT_AMOUNT` | Lỗi đỏ dưới ô お預かり金額, giữ dữ liệu |
 | Mạng / 500 | Alert đỏ `通信エラーが発生しました。もう一度お試しください。`, giữ dữ liệu, không đóng popup |
 
