@@ -1,6 +1,5 @@
 package com.project.app.service.impl;
 
-import com.project.app.entity.OrderSequence;
 import com.project.app.repository.OrderSequenceRepository;
 import com.project.app.service.OrderSequenceService;
 import lombok.RequiredArgsConstructor;
@@ -18,16 +17,9 @@ public class OrderSequenceServiceImpl implements OrderSequenceService {
     @Override
     @Transactional
     public int nextOrderNo(LocalDate orderDate) {
-        OrderSequence sequence = orderSequenceRepository.findByOrderDateForUpdate(orderDate)
-                .orElseGet(() -> OrderSequence.builder()
-                        .orderDate(orderDate)
-                        .lastNo(0)
-                        .build());
-
-        int nextNo = sequence.getLastNo() + 1;
-        sequence.setLastNo(nextNo);
-        orderSequenceRepository.save(sequence);
-        return nextNo;
+        // Tăng trước rồi mới đọc: đọc trước khi dòng tồn tại sẽ deadlock lúc 2 máy cùng tạo đơn đầu ngày
+        orderSequenceRepository.incrementLastNo(orderDate);
+        return orderSequenceRepository.findByOrderDateForUpdate(orderDate).orElseThrow().getLastNo();
     }
 
     @Override
