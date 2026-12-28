@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,4 +23,13 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findAllByStatusAndOrderDateLessThan(String status, LocalDate date);
 
     long countByOrderDateAndStatus(LocalDate orderDate, String status);
+
+    @Query("""
+            SELECT o FROM Order o
+            WHERE o.status = 'PAID'
+              AND o.paidAt >= :fromStart
+              AND o.paidAt < :toNextStart
+            """)
+    List<Order> findPaidOrdersInRange(@Param("fromStart") LocalDateTime fromStart,
+                                      @Param("toNextStart") LocalDateTime toNextStart);
 }

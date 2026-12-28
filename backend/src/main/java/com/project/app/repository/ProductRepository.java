@@ -28,4 +28,14 @@ public interface ProductRepository extends JpaRepository<Product, Integer> {
               AND COALESCE(ds.quantity, 0) <= :threshold
             """)
     long countLowStockBreads(@Param("today") LocalDate today, @Param("threshold") int threshold);
+
+    @Query("""
+            SELECT p FROM Product p
+            JOIN FETCH p.category c
+            WHERE p.deletedAt IS NULL
+              AND c.deletedAt IS NULL
+              AND (:productType IS NULL OR c.productType = :productType)
+            ORDER BY c.sortOrder ASC, p.sortOrder ASC, p.productId ASC
+            """)
+    List<Product> findActiveProductsWithCategory(@Param("productType") String productType);
 }

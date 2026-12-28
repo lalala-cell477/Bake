@@ -2,10 +2,14 @@ server:
   port: 8080
 
 spring:
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
   application:
     name: fresh-bakery-backend
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/bake_db?useSSL=true&requireSSL=true&serverTimezone=Asia/Tokyo&connectionTimeZone=LOCAL&characterEncoding=utf8}
+    url: ${DB_URL:jdbc:mysql://mysql-1726b2a0-uyendo29092003-e3ad.c.aivencloud.com:23141/bake_db?sslMode=REQUIRED&serverTimezone=Asia/Tokyo&connectionTimeZone=LOCAL&characterEncoding=utf8}
     username: ${DB_USERNAME:avnadmin}
     password: ${DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
