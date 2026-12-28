@@ -66,6 +66,7 @@ export function useCart() {
       productId: product.productId,
       productName: product.productName,
       price: product.price,
+      isAlcohol: product.isAlcohol,
       note,
       quantity,
     };
@@ -93,7 +94,19 @@ export function useCart() {
     setCart((prev) => ({ ...prev, items: prev.items.filter((item) => !isSameLine(item, line)) }));
   }, []);
 
+  const replaceItems = useCallback((items) => {
+    setCart((prev) => ({ ...prev, items }));
+  }, []);
+
   const clearCart = useCallback(() => setCart(EMPTY_CART), []);
 
-  return { ...cart, setDiningType, addItem, changeQuantity, removeItem, clearCart };
+  return {
+    ...cart,
+    setDiningType,
+    addItem,
+    changeQuantity,
+    removeItem,
+    replaceItems,
+    clearCart,
+  };
 }
