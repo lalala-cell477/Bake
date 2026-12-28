@@ -13,6 +13,7 @@ export default function ConfirmDialog({
   open,
   title,
   message,
+  icon = null,
   cancelLabel = 'キャンセル',
   confirmLabel = '確定する',
   confirmVariant = 'danger',
@@ -42,6 +43,7 @@ export default function ConfirmDialog({
   return (
     <div className="dlg-overlay" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
       <div className="dlg-box">
+        {icon && <div className={`dlg-icon dlg-icon-${confirmVariant}`}>{icon}</div>}
         <h2 id="dlg-title" className="dlg-title">{title}</h2>
         {message && <p className="dlg-message">{message}</p>}
         {errorMessage && (

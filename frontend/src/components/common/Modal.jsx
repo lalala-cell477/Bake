@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import './Modal.css';
 
 export default function Modal({
@@ -8,7 +8,11 @@ export default function Modal({
   onClose,
   footer,
   children,
+  className = '',
+  closeOnOverlay = false,
 }) {
+  const pressedOnOverlay = useRef(false);
+
   useEffect(() => {
     if (!open || !onClose) return undefined;
     const handleKeyDown = (e) => {
@@ -23,9 +27,24 @@ export default function Modal({
 
   if (!open) return null;
 
+  // Chỉ đóng khi nhấn và thả chuột đều ở nền, tránh đóng nhầm lúc kéo chọn chữ trong popup
+  const handleOverlayMouseDown = (e) => {
+    pressedOnOverlay.current = e.target === e.currentTarget;
+  };
+  const handleOverlayClick = (e) => {
+    if (closeOnOverlay && pressedOnOverlay.current && e.target === e.currentTarget) onClose?.();
+  };
+
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" aria-label={title}>
-      <div className={`modal-box modal-${size}`}>
+    <div
+      className="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      onMouseDown={handleOverlayMouseDown}
+      onClick={handleOverlayClick}
+    >
+      <div className={`modal-box modal-${size} ${className}`}>
         <div className="modal-header">
           <h2 className="modal-title">{title}</h2>
           {onClose && (
