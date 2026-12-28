@@ -1,13 +1,13 @@
 /* ============================================================================
  * FRESH BAKERY - Drink Sprite Sheet CSS (5 cột × 2 hàng, tỷ lệ 5:2)
- * Lưu ảnh lưới 10 đồ uống tại: assets/images/drink-sprite.png
+ * Lưu ảnh lưới 10 đồ uống tại: assets/images/drinks.png
  * ============================================================================ */
 
 .drink-img {
   display: inline-block;
   width: 120px;                 /* Tùy chỉnh kích thước theo UI */
   aspect-ratio: 1 / 1;          /* Đảm bảo khung luôn vuông */
-  background-image: url('../images/drink-sprite.png');
+  background-image: url('../images/drinks.png');
   background-size: 500% 200%;   /* Lưới 5 cột x 2 hàng */
   background-repeat: no-repeat;
   background-position: calc(var(--col, 0) * 100% / 4) calc(var(--row, 0) * 100% / 1);
