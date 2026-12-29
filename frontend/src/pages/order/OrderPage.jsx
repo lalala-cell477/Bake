@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
 import Toast from '../../components/common/Toast';
 import PaymentModal from '../../components/payment/PaymentModal';
+import ReceiptModal from '../../components/payment/ReceiptModal';
 import { useServerTime } from '../../context/ServerTimeContext';
 import { usePolling } from '../../hooks/usePolling';
 import { getMenu } from '../../services/orderApi';
 import { ERROR_MESSAGES } from '../../utils/constants';
-import { formatOrderNo, formatYen } from '../../utils/format';
 import CartPanel from './CartPanel';
 import { filterProducts } from './menuFilter';
 import { getTaxRate } from './orderConfirm';
@@ -18,7 +18,6 @@ import { getQuantityInCart, getSellableQuantity, useCart } from './useCart';
 import './OrderPage.css';
 
 const MENU_POLLING_MS = 15000;
-const PAID_TOAST_MS = 5000;
 
 /** SCR-01 注文登録 */
 export default function OrderPage() {
@@ -34,6 +33,7 @@ export default function OrderPage() {
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [payingOrder, setPayingOrder] = useState(null);
+  const [receiptOrderId, setReceiptOrderId] = useState(null);
   const [toast, setToast] = useState(null);
 
   const loadMenu = useCallback(async () => {
@@ -81,9 +81,10 @@ export default function OrderPage() {
     [menu, categoryId, keyword]
   );
 
-  const showToast = (message, duration) => setToast({ id: Date.now(), message, duration });
+  const showToast = (message) => setToast({ id: Date.now(), message });
   const closeToast = useCallback(() => setToast(null), []);
   const closeDetail = useCallback(() => setSelectedProduct(null), []);
+  const closeReceipt = useCallback(() => setReceiptOrderId(null), []);
   const closeClearDialog = useCallback(() => setClearDialogOpen(false), []);
 
   const handleAdd = (product, quantity, note) => {
@@ -124,13 +125,11 @@ export default function OrderPage() {
     refreshBadges();
   };
 
-  // TODO(POP-04): mở popup 領収書 với orderId thay cho toast
-  const handlePaid = ({ orderNo, paymentMethod, changeAmount }) => {
-    const change = paymentMethod === 'CASH' ? `　お釣り ${formatYen(changeAmount)}` : '';
+  const handlePaid = ({ orderId }) => {
     setPayingOrder(null);
+    setReceiptOrderId(orderId);
     loadMenu();
     refreshBadges();
-    showToast(`会計が完了しました（${formatOrderNo(orderNo)}${change}）`, PAID_TOAST_MS);
   };
 
   const renderProducts = () => {
@@ -249,6 +248,10 @@ export default function OrderPage() {
         />
       )}
 
+      {receiptOrderId !== null && (
+        <ReceiptModal orderId={receiptOrderId} completed nextOrder onClose={closeReceipt} />
+      )}
+
       <ConfirmDialog
         open={clearDialogOpen}
         icon={<OrderIcon name="trash" size={22} />}
@@ -259,12 +262,7 @@ export default function OrderPage() {
         onConfirm={handleClear}
       />
 
-      <Toast
-        key={toast?.id}
-        message={toast?.message}
-        duration={toast?.duration}
-        onClose={closeToast}
-      />
+      <Toast key={toast?.id} message={toast?.message} onClose={closeToast} />
     </div>
   );
 }

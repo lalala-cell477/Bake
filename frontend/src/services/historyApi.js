@@ -9,3 +9,8 @@ export function payOrder(orderId, { paymentMethod, receivedAmount }) {
 export function cancelOrder(orderId) {
   return api.post(`/orders/${orderId}/cancel`);
 }
+
+/** API-08: Dữ liệu in hóa đơn. type: SALE | REFUND. */
+export function getReceipt(orderId, type) {
+  return api.get(`/orders/${orderId}/receipt`, { params: { type } });
+}

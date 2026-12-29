@@ -1,0 +1,219 @@
+.receipt .modal-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* title của Modal chỉ nhận chuỗi nên icon là nền của ::before */
+.receipt.completed-sale .modal-title::before,
+.receipt.completed-refund .modal-title::before {
+  content: '';
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--color-success-bg) center / 20px no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23047857' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6'/%3E%3C/svg%3E");
+}
+
+.receipt.completed-refund .modal-title::before {
+  background-color: var(--color-warning-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B45309' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10H9'/%3E%3C/svg%3E");
+}
+
+.receipt .modal-close-btn {
+  background: var(--color-surface-muted);
+}
+
+.receipt .modal-body {
+  padding: 20px;
+  background: var(--color-bg);
+}
+
+.receipt .modal-footer .btn {
+  min-height: 48px;
+  font-weight: 700;
+}
+
+.receipt .modal-footer .btn-primary {
+  min-width: 140px;
+}
+
+.receipt-view:focus {
+  outline: none;
+}
+
+.receipt-message {
+  display: flex;
+  min-height: 320px;
+  margin: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.receipt-message p {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* ---------- Tờ hóa đơn ---------- */
+.receipt-paper {
+  width: 360px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 20px 24px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.receipt-paper p,
+.receipt-paper dl,
+.receipt-paper dd,
+.receipt-paper ul {
+  margin: 0;
+  padding: 0;
+}
+
+.receipt-paper > * + section,
+.receipt-paper > ul,
+.receipt-paper > dl,
+.receipt-title {
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px dashed var(--color-placeholder);
+}
+
+.receipt-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.receipt-row dt {
+  flex-shrink: 0;
+}
+
+.receipt-row dd {
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.receipt-store {
+  padding-bottom: 10px;
+  text-align: center;
+  font-size: 11px;
+}
+
+.receipt-store strong {
+  font-size: 17px;
+}
+
+.receipt-title {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.receipt-order {
+  font-weight: 700;
+}
+
+.receipt-order dt {
+  font-weight: 400;
+}
+
+.receipt-items {
+  list-style: none;
+}
+
+.receipt-items li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 64px;
+  gap: 8px;
+  padding: 2px 0;
+  break-inside: avoid;
+}
+
+.receipt-item-name {
+  overflow-wrap: anywhere;
+}
+
+.receipt-item-amount {
+  text-align: right;
+}
+
+.receipt-mark {
+  color: var(--color-warning);
+}
+
+.receipt-total {
+  break-inside: avoid;
+}
+
+.receipt-total strong {
+  font-size: 16px;
+}
+
+.receipt-total .receipt-total-amount {
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+.receipt-total p {
+  font-size: 11px;
+}
+
+.receipt-note {
+  font-size: 11px;
+}
+
+.receipt-paper .receipt-thanks {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.receipt-paper.refund .receipt-title,
+.receipt-paper.refund .receipt-refunded-at dd,
+.receipt-paper.refund .receipt-total strong {
+  color: var(--color-danger-text);
+}
+
+.receipt-paper.refund .receipt-total p {
+  text-align: right;
+}
+
+/* ---------- Bản in 80mm ---------- */
+.receipt-print {
+  display: none;
+}
+
+@page receipt {
+  margin: 0;
+}
+
+@media print {
+  body:has(> .receipt-print) > *:not(.receipt-print) {
+    display: none;
+  }
+
+  .receipt-print {
+    display: block;
+    page: receipt;
+  }
+
+  .receipt-print .receipt-paper {
+    width: 80mm;
+    margin: 0;
+    padding: 4mm;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
