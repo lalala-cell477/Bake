@@ -6,6 +6,9 @@ import { getOrderHistory } from '../../services/orderHistoryApi';
 import { ERROR_MESSAGES } from '../../utils/constants';
 import { formatYen, parseUtcOffsetMinutes } from '../../utils/format';
 import Toast from '../../components/common/Toast';
+import PaymentModal from '../../components/payment/PaymentModal';
+import OrderCancelDialog from '../../components/payment/OrderCancelDialog';
+import OrderDetailModal from './OrderDetailModal';
 import './HistoryPage.css';
 
 const PAGE_SIZE = 10;
@@ -123,6 +126,10 @@ export default function HistoryPage() {
   const closeToast = useCallback(() => setToast({ message: '', type: 'error' }), []);
   const [conflictBanner, setConflictBanner] = useState('');
   const [selectedOrderId, setSelectedOrderId] = useState(null);
+  const [detailConflictMessage, setDetailConflictMessage] = useState('');
+  const [detailConflictStatus, setDetailConflictStatus] = useState('');
+  const [paymentOrder, setPaymentOrder] = useState(null);
+  const [cancelTarget, setCancelTarget] = useState(null);
 
   const latestRequestId = useRef(0);
   const dateInputRef = useRef(null);
@@ -147,10 +154,14 @@ export default function HistoryPage() {
   useEffect(() => {
     const state = location.state;
     if (state?.conflictOrderId) {
-      setConflictBanner(
-        state.conflictMessage || 'この注文は他の端末で更新されました。最新状態をご確認ください。'
-      );
+      const msg =
+        state.conflictMessage || 'この注文は他の端末で更新されました。最新状態をご確認ください。';
+      setConflictBanner(msg);
+      setDetailConflictMessage(msg);
+      setDetailConflictStatus(state.conflictStatus || '');
       setSelectedOrderId(state.conflictOrderId);
+      setPaymentOrder(null);
+      setCancelTarget(null);
       navigate(location.pathname, { replace: true, state: null });
     } else if (state?.toastMessage) {
       // DLG-02: kết quả hủy đơn mở từ POP-03
@@ -211,7 +222,7 @@ export default function HistoryPage() {
       refreshBadges();
     },
     POLLING_MS,
-    Boolean(selectedOrderId)
+    Boolean(selectedOrderId || paymentOrder || cancelTarget)
   );
 
   const handleDateChange = (e) => {
@@ -248,8 +259,65 @@ export default function HistoryPage() {
   };
 
   const handleRowClick = (orderId) => {
+    setDetailConflictMessage('');
+    setDetailConflictStatus('');
     setSelectedOrderId(orderId);
   };
+
+  const handleCloseDetail = useCallback(() => {
+    setSelectedOrderId(null);
+    setDetailConflictMessage('');
+    setDetailConflictStatus('');
+  }, []);
+
+  const handleDetailNotFound = useCallback(() => {
+    setSelectedOrderId(null);
+    setDetailConflictMessage('');
+    setDetailConflictStatus('');
+    setToast({ message: '注文が見つかりません。', type: 'error' });
+    fetchOrders({ silent: true });
+    refreshBadges();
+  }, [fetchOrders, refreshBadges]);
+
+  const handleOpenPay = useCallback((order) => {
+    setSelectedOrderId(null);
+    setDetailConflictMessage('');
+    setDetailConflictStatus('');
+    setPaymentOrder(order);
+  }, []);
+
+  const handleOpenCancel = useCallback((order, isPreviousDay) => {
+    setCancelTarget({ orderId: order.orderId, isPreviousDay });
+  }, []);
+
+  const handleCancelledFromDetail = useCallback(() => {
+    setCancelTarget(null);
+    setSelectedOrderId(null);
+    setDetailConflictMessage('');
+    setToast({ message: '注文を取消しました。', type: 'success' });
+    fetchOrders({ silent: true });
+    refreshBadges();
+  }, [fetchOrders, refreshBadges]);
+
+  const handleCancelRejected = useCallback(
+    (error) => {
+      const targetId = cancelTarget?.orderId;
+      setCancelTarget(null);
+      if (error?.errorCode === 'ORDER_STATUS_CONFLICT' && targetId) {
+        const msg =
+          error?.message || 'この注文は他の端末で更新されました。最新状態をご確認ください。';
+        setDetailConflictMessage(msg);
+        setDetailConflictStatus(error?.data?.currentStatus || '');
+        setSelectedOrderId(null);
+        fetchOrders({ silent: true });
+        refreshBadges();
+        setTimeout(() => setSelectedOrderId(targetId), 0);
+      } else {
+        handleDetailNotFound();
+      }
+    },
+    [cancelTarget, fetchOrders, refreshBadges, handleDetailNotFound]
+  );
 
   const totalPages = Math.max(1, pageMeta.totalPages || 1);
   const pageNumbers = useMemo(() => buildPageNumbers(page, totalPages), [page, totalPages]);
@@ -501,6 +569,46 @@ export default function HistoryPage() {
           </button>
         </nav>
       </div>
+
+      {selectedOrderId && (
+        <OrderDetailModal
+          orderId={selectedOrderId}
+          utcOffsetMinutes={utcOffsetMinutes}
+          conflictMessage={detailConflictMessage}
+          conflictStatus={detailConflictStatus}
+          onClose={handleCloseDetail}
+          onNotFound={handleDetailNotFound}
+          onOpenPay={handleOpenPay}
+          onOpenCancel={handleOpenCancel}
+        />
+      )}
+
+      {paymentOrder && (
+        <PaymentModal
+          order={paymentOrder}
+          onPaid={() => {
+            setPaymentOrder(null);
+            setToast({ message: '会計が完了しました。', type: 'success' });
+            fetchOrders({ silent: true });
+            refreshBadges();
+          }}
+          onClose={() => {
+            setPaymentOrder(null);
+            fetchOrders({ silent: true });
+            refreshBadges();
+          }}
+        />
+      )}
+
+      {cancelTarget && (
+        <OrderCancelDialog
+          orderId={cancelTarget.orderId}
+          isPreviousDay={cancelTarget.isPreviousDay}
+          onBack={() => setCancelTarget(null)}
+          onCancelled={handleCancelledFromDetail}
+          onRejected={handleCancelRejected}
+        />
+      )}
 
       <Toast
         message={toast.message}
