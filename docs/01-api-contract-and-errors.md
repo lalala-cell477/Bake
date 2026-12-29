@@ -208,7 +208,30 @@
 #### `API-08` — Dữ liệu in hóa đơn / biên lai hoàn tiền (`GET /api/v1/orders/{orderId}/receipt`)
 - **Dùng ở:** `POP-04`.
 - **Query Param:** `type` (`SALE` | `REFUND`, bắt buộc). `SALE` hợp lệ khi đơn `PAID`/`REFUNDED`; `REFUND` chỉ hợp lệ khi `REFUNDED` (sai -> `404`).
-- **Lưu ý BE:** Không trả `note` của món; thông tin `store` (`name`, `address`, `tel`, `registrationNo`) lấy từ `application.yml` (`bakery.store.*`).
+- **Lưu ý BE:** Không trả `note` của món; thông tin `store` (`name`, `address`, `tel`, `registrationNo`) lấy từ `application.yml` (`bakery.store.*`). Tên món, giá, thuế lấy từ snapshot của đơn (`R-02`). `type` thiếu hoặc sai -> `400 VALIDATION_ERROR`.
+- **Response `200 OK`:** số tiền luôn dương (FE tự thêm dấu trừ cho `REFUND`). `issuedAt` = `paid_at` (`SALE`) hoặc `refunded_at` (`REFUND`). `refund` là `null` khi `SALE`.
+  ```json
+  {
+    "type": "REFUND",
+    "orderId": 1042,
+    "orderNo": "0042",
+    "issuedAt": "2026-12-15T19:05:00+07:00",
+    "diningType": "TAKE_OUT",
+    "items": [{ "productName": "メロンパン", "unitPrice": 200, "quantity": 2, "amount": 400, "taxRate": 8 }],
+    "totalAmount": 400,
+    "taxes": [{ "rate": 8, "target": 400, "tax": 29 }],
+    "paymentMethod": "CASH",
+    "receivedAmount": 1000,
+    "changeAmount": 600,
+    "refund": {
+      "refundMethod": "CASH",
+      "reason": "WRONG_ORDER",
+      "reasonNote": null,
+      "originalPaidAt": "2026-12-15T18:32:05+07:00"
+    },
+    "store": { "name": "…", "address": "…", "tel": "…", "registrationNo": "T…" }
+  }
+  ```
 
 ---
 

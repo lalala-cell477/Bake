@@ -2,18 +2,22 @@ package com.project.app.service.impl;
 
 import com.project.app.common.exception.BusinessException;
 import com.project.app.common.exception.ErrorCode;
+import com.project.app.config.BakeryProperties;
 import com.project.app.dto.request.history.PaymentRequest;
 import com.project.app.dto.response.history.CancelOrderResponse;
 import com.project.app.dto.response.history.OrderConflictResponse;
 import com.project.app.dto.response.history.PaymentResponse;
+import com.project.app.dto.response.history.ReceiptResponse;
 import com.project.app.entity.DailyStock;
 import com.project.app.entity.DailyStockId;
 import com.project.app.entity.Order;
 import com.project.app.entity.OrderDetail;
 import com.project.app.entity.Product;
+import com.project.app.entity.Refund;
 import com.project.app.repository.DailyStockRepository;
 import com.project.app.repository.OrderDetailRepository;
 import com.project.app.repository.OrderRepository;
+import com.project.app.repository.RefundRepository;
 import com.project.app.service.OrderSequenceService;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -57,6 +61,8 @@ class PaymentServiceImplTest {
     @Mock
     private DailyStockRepository dailyStockRepository;
     @Mock
+    private RefundRepository refundRepository;
+    @Mock
     private OrderSequenceService orderSequenceService;
 
     private PaymentServiceImpl paymentService;
@@ -64,8 +70,11 @@ class PaymentServiceImplTest {
     @BeforeEach
     void setUp() {
         Clock clock = Clock.fixed(TODAY.atTime(18, 32, 5).atZone(ZONE).toInstant(), ZONE);
+        BakeryProperties properties = new BakeryProperties();
+        properties.getStore().setName("FRESH BAKERY");
+        properties.getStore().setRegistrationNo("T1234567890123");
         paymentService = new PaymentServiceImpl(orderRepository, orderDetailRepository, dailyStockRepository,
-                orderSequenceService, clock);
+                refundRepository, orderSequenceService, properties, clock);
         lenient().when(orderSequenceService.formatOrderNo(42)).thenReturn("0042");
     }
 
@@ -179,6 +188,73 @@ class PaymentServiceImplTest {
                 .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
     }
 
+    @ParameterizedTest
+    @CsvSource({"PAID, CASH, 2000, 360", "PAID, CARD, 1640, 0", "REFUNDED, CASH, 2000, 360"})
+    void getReceipt_shouldReturnSaleReceiptFromOrderSnapshot(String status, String method, int received, int change) {
+        givenMixedTaxOrder(status, method, received, change);
+
+        ReceiptResponse result = paymentService.getReceipt(ORDER_ID, ReceiptResponse.Type.SALE);
+
+        assertThat(result.getOrderNo()).isEqualTo("0042");
+        assertThat(result.getIssuedAt()).isEqualTo(TODAY.atTime(18, 32, 5).atZone(ZONE).toOffsetDateTime());
+        assertThat(result.getItems()).containsExactly(
+                new ReceiptResponse.Item("メロンパン", 200, 2, 400, 8),
+                new ReceiptResponse.Item("クロワッサン", 230, 3, 690, 8),
+                new ReceiptResponse.Item("生ビール", 550, 1, 550, 10));
+        assertThat(result.getTaxes()).containsExactly(
+                new ReceiptResponse.TaxItem(8, 1090, 80), new ReceiptResponse.TaxItem(10, 550, 50));
+        assertThat(result.getTotalAmount()).isEqualTo(1640);
+        assertThat(result.getPaymentMethod()).isEqualTo(method);
+        assertThat(result.getReceivedAmount()).isEqualTo(received);
+        assertThat(result.getChangeAmount()).isEqualTo(change);
+        assertThat(result.getRefund()).isNull();
+        assertThat(result.getStore().name()).isEqualTo("FRESH BAKERY");
+        assertThat(result.getStore().registrationNo()).isEqualTo("T1234567890123");
+        verifyNoInteractions(refundRepository, dailyStockRepository);
+    }
+
+    @Test
+    void getReceipt_shouldOmitTaxRateNotInOrder() {
+        Order order = givenMixedTaxOrder("PAID", "CASH", 2000, 360);
+        order.setTargetAmount8(0);
+        order.setTaxAmount8(0);
+
+        assertThat(paymentService.getReceipt(ORDER_ID, ReceiptResponse.Type.SALE).getTaxes())
+                .containsExactly(new ReceiptResponse.TaxItem(10, 550, 50));
+    }
+
+    @Test
+    void getReceipt_shouldReturnRefundReceipt() {
+        givenMixedTaxOrder("REFUNDED", "CASH", 2000, 360);
+        when(refundRepository.findByOrderOrderId(ORDER_ID)).thenReturn(Optional.of(Refund.builder()
+                .refundMethod("CASH").reason("OTHER").reasonNote("商品破損").refundedAt(TODAY.atTime(19, 5)).build()));
+
+        ReceiptResponse result = paymentService.getReceipt(ORDER_ID, ReceiptResponse.Type.REFUND);
+
+        assertThat(result.getIssuedAt()).isEqualTo(TODAY.atTime(19, 5).atZone(ZONE).toOffsetDateTime());
+        assertThat(result.getTotalAmount()).isEqualTo(1640);
+        assertThat(result.getRefund()).isEqualTo(new ReceiptResponse.RefundInfo("CASH", "OTHER", "商品破損",
+                TODAY.atTime(18, 32, 5).atZone(ZONE).toOffsetDateTime()));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"UNPAID, SALE", "CANCELLED, SALE", "UNPAID, REFUND", "CANCELLED, REFUND", "PAID, REFUND"})
+    void getReceipt_shouldReturnNotFoundWhenStatusDoesNotMatchType(String status, ReceiptResponse.Type type) {
+        when(orderRepository.findById(ORDER_ID))
+                .thenReturn(Optional.of(Order.builder().orderId(ORDER_ID).status(status).build()));
+
+        assertThat(error(() -> paymentService.getReceipt(ORDER_ID, type)).getErrorCode())
+                .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
+    }
+
+    @Test
+    void getReceipt_shouldReturnNotFoundForUnknownOrder() {
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.empty());
+
+        assertThat(error(() -> paymentService.getReceipt(ORDER_ID, ReceiptResponse.Type.SALE)).getErrorCode())
+                .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND);
+    }
+
     @Test
     void paymentRequest_shouldValidateInput() {
         try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
@@ -194,6 +270,24 @@ class PaymentServiceImplTest {
                 .totalAmount(1470).build();
         when(orderRepository.findByIdForUpdate(ORDER_ID)).thenReturn(Optional.of(order));
         return order;
+    }
+
+    /** Đơn trong ảnh design: 2 món thuế 8% và 1 món có cồn 10%, thanh toán lúc 18:32:05. */
+    private Order givenMixedTaxOrder(String status, String method, int received, int change) {
+        Order order = Order.builder().orderId(ORDER_ID).orderNo(42).orderDate(TODAY).diningType("TAKE_OUT")
+                .status(status).totalAmount(1640).targetAmount8(1090).taxAmount8(80).targetAmount10(550)
+                .taxAmount10(50).paymentMethod(method).receivedAmount(received).changeAmount(change)
+                .paidAt(TODAY.atTime(18, 32, 5)).build();
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+        when(orderDetailRepository.findAllByOrderOrderIdOrderByLineNoAsc(ORDER_ID)).thenReturn(List.of(
+                receiptLine("メロンパン", 200, 2, 8), receiptLine("クロワッサン", 230, 3, 8),
+                receiptLine("生ビール", 550, 1, 10)));
+        return order;
+    }
+
+    private static OrderDetail receiptLine(String name, int unitPrice, int quantity, int taxRate) {
+        return OrderDetail.builder().productName(name).unitPrice(unitPrice).quantity(quantity)
+                .subtotal(unitPrice * quantity).taxRate(taxRate).build();
     }
 
     private static BusinessException error(ThrowingCallable action) {

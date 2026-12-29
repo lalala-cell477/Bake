@@ -44,9 +44,6 @@
 | `会計完了` | Gọi `API-03`. Thành công → đóng POP-03, mở `POP-04` (領収書) với nguồn mở tương ứng. Xung đột → `R-17` (đóng POP-03 → SCR-02 → POP-05 của đơn + cảnh báo), kể cả khi đang ở luồng SCR-01 |
 | `×` / `Esc` / `注文取消` | Mở `DLG-02` (không đóng ngay). Bấm overlay: không làm gì |
 
-**Tạm thời khi chưa có POP-04** (popup mở từ SCR-01):
-- `会計完了` thành công → đóng POP-03, tải lại menu và badge, toast `会計が完了しました（No.0042　お釣り ¥360）` (カード: không có phần お釣り).
-
 **Tạm thời khi chưa có POP-05:** xung đột → sang SCR-02, hiện khung cảnh báo cam theo `message` server trả về, chưa mở chi tiết đơn.
 
 ## 4. Xử lý server (`API-03`)

@@ -1,19 +1,20 @@
 import OrderIcon from './OrderIcon';
 
-// Các ô có sẵn trong drink-sprite.css. ホットミルク (hot-milk) chưa có ảnh nên hiện icon cốc
+// Các ô có sẵn trong drink-sprite.css. Đồ uống khác hiện icon cốc
 const DRINK_SPRITES = new Set([
-  'hot-coffee',
-  'ice-coffee',
-  'cafe-latte',
-  'earl-grey',
-  'orange-juice',
-  'draft-beer',
-  'red-wine',
-  'white-wine',
-  'highball',
+  'drink-hot-coffee',
+  'drink-ice-coffee',
+  'drink-cafe-latte',
+  'drink-earl-grey',
+  'drink-orange-juice',
+  'drink-draft-beer',
+  'drink-red-wine',
+  'drink-white-wine',
+  'drink-highball',
+  'drink-lemon-sour',
 ]);
 
-/** Ảnh 4:3 của SP. Bánh: imagePath là class sprite. Đồ uống: đổi "/images/drinks/xxx.jpg" thành "drink-xxx". */
+/** Ảnh 4:3 của SP. imagePath là tên class sprite: bread-xxx hoặc drink-xxx. */
 export default function ProductImage({ product }) {
   const soldOutClass = product.status === 'SOLD_OUT' ? 'out-of-stock' : '';
 
@@ -21,11 +22,10 @@ export default function ProductImage({ product }) {
     return <div className={`bread-img ${product.imagePath} ${soldOutClass}`} />;
   }
 
-  const drinkName = /\/drinks\/([\w-]+)\.\w+$/.exec(product.imagePath ?? '')?.[1];
   return (
     <div className="drink-frame">
-      {DRINK_SPRITES.has(drinkName) ? (
-        <div className={`drink-img drink-${drinkName} ${soldOutClass}`} />
+      {DRINK_SPRITES.has(product.imagePath) ? (
+        <div className={`drink-img ${product.imagePath} ${soldOutClass}`} />
       ) : (
         <span className="product-image-placeholder">
           <OrderIcon name="cup" size={48} />
