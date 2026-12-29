@@ -15,3 +15,10 @@ export function getOrderHistory(params = {}) {
 
   return api.get('/orders', { params: query });
 }
+
+/**
+ * API-06: 注文詳細取得 (GET /api/v1/orders/{orderId})
+ */
+export function getOrderDetail(orderId) {
+  return api.get(`/orders/${orderId}`);
+}
