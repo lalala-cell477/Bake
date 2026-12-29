@@ -49,7 +49,13 @@ export default function ProductSalesModal({
         setItems(res?.ranking || []);
       })
       .catch((err) => {
-        if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') return;
+        if (
+          controller.signal.aborted ||
+          err?.name === 'CanceledError' ||
+          err?.code === 'ERR_CANCELED'
+        ) {
+          return;
+        }
         onError?.(err?.message || '通信エラーが発生しました。もう一度お試しください。');
       })
       .finally(() => {

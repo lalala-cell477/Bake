@@ -64,6 +64,10 @@ export default function DashboardPage() {
     });
   }, []);
 
+  const handleCloseToast = useCallback(() => {
+    setToast({ message: '', type: 'error' });
+  }, []);
+
   const fetchDashboardData = useCallback(
     async ({
       from,
@@ -135,7 +139,11 @@ export default function DashboardPage() {
           }
         }
       } catch (err) {
-        if (err?.name === 'CanceledError' || err?.code === 'ERR_CANCELED') {
+        if (
+          controller.signal.aborted ||
+          err?.name === 'CanceledError' ||
+          err?.code === 'ERR_CANCELED'
+        ) {
           return;
         }
         showErrorToast(err?.message);
@@ -358,7 +366,7 @@ export default function DashboardPage() {
       <Toast
         message={toast.message}
         type={toast.type}
-        onClose={() => setToast({ message: '', type: 'error' })}
+        onClose={handleCloseToast}
       />
     </div>
   );

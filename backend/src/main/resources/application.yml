@@ -20,8 +20,6 @@ spring:
     properties:
       hibernate:
         format_sql: true
-        jdbc:
-          time_zone: ${APP_TIME_ZONE:}
   jackson:
     serialization:
       write-dates-as-timestamps: false
