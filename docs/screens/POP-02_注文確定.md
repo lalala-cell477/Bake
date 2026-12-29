@@ -6,7 +6,7 @@
 | Mở từ | `SCR-01` — nút `注文確定へ →` |
 | Kích thước | Modal L (~760px) |
 | API | `API-02 POST /orders` |
-| Sang | `POP-03` 会計 (thành công). Khi chưa có POP-03: xem §5 |
+| Sang | `POP-03` 会計 (thành công) |
 
 ## 1. Bố cục
 ```
@@ -71,8 +71,7 @@ Giá, thuế **server tự tính lại** từ DB; không tin số client gửi.
 
 ## 5. Thành công
 - Xóa giỏ (state + `sessionStorage`), ご利用区分 về `テイクアウト`.
-- Đóng POP-02, mở **POP-03** với `orderId`.
-- **Tạm thời khi chưa có POP-03:** đóng POP-02, hiện toast `注文を確定しました（No.0042）`.
+- Đóng POP-02, mở **POP-03** với dữ liệu đơn vừa tạo.
 - Gọi lại `API-01` (tồn kho) và `API-14` (badge 未会計 +1).
 
 ## 6. API-02
