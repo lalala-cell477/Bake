@@ -1,7 +1,9 @@
 .history-page {
-  max-width: 1440px;
+  width: 100%;
+  max-width: none;
   margin: 0 auto;
-  padding: 24px;
+  padding: 20px 24px;
+  box-sizing: border-box;
 }
 
 .history-card {
@@ -325,4 +327,119 @@
   color: var(--color-disabled);
   border-color: #e2dcd5;
   cursor: not-allowed;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1366px) {
+  .history-page {
+    padding: 16px;
+  }
+
+  .history-filter-bar {
+    gap: 10px;
+    padding: 16px;
+  }
+
+  .history-filter-control {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .history-date-picker {
+    min-width: 172px;
+  }
+
+  .history-select-wrap {
+    padding-right: 26px;
+  }
+
+  .history-select {
+    font-size: 13px;
+  }
+
+  .history-search-wrap {
+    min-width: 170px;
+  }
+
+  .history-table thead th {
+    padding: 12px 16px;
+  }
+
+  .history-table tbody td {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .history-filter-bar {
+    gap: 10px;
+  }
+
+  .history-search-wrap {
+    flex: 1 1 240px;
+  }
+
+  .history-table thead th,
+  .history-table tbody td {
+    padding: 12px 14px;
+  }
+}
+
+@media (max-width: 768px) {
+  .history-page {
+    padding: 12px;
+  }
+
+  .history-card {
+    border-radius: 12px;
+  }
+
+  .history-filter-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 14px;
+  }
+
+  .history-filter-control,
+  .history-date-picker,
+  .history-select-wrap,
+  .history-search-wrap {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .history-select-wrap {
+    justify-content: space-between;
+  }
+
+  .history-select {
+    min-width: 0;
+    text-align: right;
+  }
+
+  .history-search-wrap {
+    grid-column: 1 / -1;
+  }
+
+  .history-table-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .history-table {
+    min-width: 640px;
+  }
+
+  .history-pagination {
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .history-filter-bar {
+    grid-template-columns: 1fr;
+  }
 }
