@@ -8,7 +8,9 @@ import { formatYen, parseUtcOffsetMinutes } from '../../utils/format';
 import Toast from '../../components/common/Toast';
 import PaymentModal from '../../components/payment/PaymentModal';
 import OrderCancelDialog from '../../components/payment/OrderCancelDialog';
+import ReceiptModal from '../../components/payment/ReceiptModal';
 import OrderDetailModal from './OrderDetailModal';
+import RefundModal from './RefundModal';
 import './HistoryPage.css';
 
 const PAGE_SIZE = 10;
@@ -130,6 +132,8 @@ export default function HistoryPage() {
   const [detailConflictStatus, setDetailConflictStatus] = useState('');
   const [paymentOrder, setPaymentOrder] = useState(null);
   const [cancelTarget, setCancelTarget] = useState(null);
+  const [refundOrderTarget, setRefundOrderTarget] = useState(null);
+  const [receiptTarget, setReceiptTarget] = useState(null);
 
   const latestRequestId = useRef(0);
   const dateInputRef = useRef(null);
@@ -162,6 +166,8 @@ export default function HistoryPage() {
       setSelectedOrderId(state.conflictOrderId);
       setPaymentOrder(null);
       setCancelTarget(null);
+      setRefundOrderTarget(null);
+      setReceiptTarget(null);
       navigate(location.pathname, { replace: true, state: null });
     } else if (state?.toastMessage) {
       // DLG-02: kết quả hủy đơn mở từ POP-03
@@ -222,7 +228,7 @@ export default function HistoryPage() {
       refreshBadges();
     },
     POLLING_MS,
-    Boolean(selectedOrderId || paymentOrder || cancelTarget)
+    Boolean(selectedOrderId || paymentOrder || cancelTarget || refundOrderTarget || receiptTarget)
   );
 
   const handleDateChange = (e) => {
@@ -580,6 +586,46 @@ export default function HistoryPage() {
           onNotFound={handleDetailNotFound}
           onOpenPay={handleOpenPay}
           onOpenCancel={handleOpenCancel}
+          onOpenRefund={(order) => {
+            setSelectedOrderId(null);
+            setRefundOrderTarget(order);
+          }}
+          onOpenReceipt={(orderId, type) => {
+            setSelectedOrderId(null);
+            setReceiptTarget({ orderId, type, completed: false });
+          }}
+        />
+      )}
+
+      {refundOrderTarget && (
+        <RefundModal
+          order={refundOrderTarget}
+          utcOffsetMinutes={utcOffsetMinutes}
+          onClose={() => setRefundOrderTarget(null)}
+          onNotFound={() => {
+            setRefundOrderTarget(null);
+            setToast({ message: '注文が見つかりません。', type: 'error' });
+            fetchOrders({ silent: true });
+            refreshBadges();
+          }}
+          onRefunded={(data) => {
+            const refundedId = data?.orderId ?? refundOrderTarget.orderId;
+            setRefundOrderTarget(null);
+            setReceiptTarget({ orderId: refundedId, type: 'REFUND', completed: true });
+          }}
+        />
+      )}
+
+      {receiptTarget && (
+        <ReceiptModal
+          orderId={receiptTarget.orderId}
+          type={receiptTarget.type}
+          completed={receiptTarget.completed}
+          onClose={() => {
+            setReceiptTarget(null);
+            fetchOrders({ silent: true });
+            refreshBadges();
+          }}
         />
       )}
 
