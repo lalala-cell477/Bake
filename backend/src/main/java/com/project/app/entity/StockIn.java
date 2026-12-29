@@ -43,6 +43,14 @@ public class StockIn {
     @JoinColumn(name = "product_id", nullable = false)
     private Product product;
 
+    @Builder.Default
+    @Column(name = "stock_in_type", nullable = false, length = 20)
+    private String stockInType = "FACTORY";
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "order_id")
+    private Order order;
+
     @Column(name = "quantity", nullable = false)
     private Integer quantity;
 

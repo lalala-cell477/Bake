@@ -22,3 +22,10 @@ export function getOrderHistory(params = {}) {
 export function getOrderDetail(orderId) {
   return api.get(`/orders/${orderId}`);
 }
+
+/**
+ * API-07: 注文全額返金 (POST /api/v1/orders/{orderId}/refund)
+ */
+export function refundOrder(orderId, payload) {
+  return api.post(`/orders/${orderId}/refund`, payload);
+}
