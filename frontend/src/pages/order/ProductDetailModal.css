@@ -1,0 +1,157 @@
+.product-detail {
+  max-width: 520px;
+}
+
+.product-detail .modal-header {
+  position: relative;
+  justify-content: center;
+  min-height: 60px;
+  padding: 8px 24px;
+}
+
+.product-detail .modal-close-btn {
+  position: absolute;
+  right: 12px;
+  background: var(--color-surface-muted);
+}
+
+.product-detail-image {
+  overflow: hidden;
+  /* Thu ảnh trên màn thấp để nút thêm vào giỏ luôn trong tầm nhìn */
+  width: min(100%, calc((90vh - 490px) * 4 / 3));
+  min-width: 240px;
+  margin: 0 auto 16px;
+  border-radius: var(--radius-lg);
+}
+
+.product-detail-badges {
+  display: flex;
+  gap: 8px;
+}
+
+.category-badge {
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.product-detail-name {
+  margin: 8px 0 4px;
+  font-size: 20px;
+  color: var(--color-espresso);
+}
+
+.product-detail-description {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-sub);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.product-detail-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 12px 0 8px;
+  font-weight: 700;
+}
+
+.product-detail-price strong {
+  font-size: 24px;
+  color: var(--color-primary);
+}
+
+.product-detail-price small {
+  font-weight: 400;
+}
+
+.product-detail-price .low-stock {
+  color: var(--color-warning);
+}
+
+.quantity-stepper {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+.quantity-stepper:focus-within {
+  border-color: var(--color-primary);
+}
+
+.quantity-stepper.error {
+  border-color: var(--color-danger);
+}
+
+.quantity-stepper input {
+  flex: 1;
+  min-width: 0;
+  height: var(--touch-min);
+  border: none;
+  outline: none;
+  background: transparent;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.quantity-helper {
+  margin: 4px 0 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-text-sub);
+}
+
+.quantity-helper.warning {
+  color: var(--color-warning);
+}
+
+.quantity-helper.error {
+  color: var(--color-danger-text);
+}
+
+.note-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.note-input {
+  width: 100%;
+  height: var(--touch-min);
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.note-input:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -1px;
+}
+
+.note-input::placeholder {
+  color: var(--color-placeholder);
+}
+
+.note-count {
+  margin: 4px 0 12px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--color-text-sub);
+}
+
+.product-detail-add {
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 700;
+}

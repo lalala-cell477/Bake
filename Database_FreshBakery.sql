@@ -1,6 +1,7 @@
 -- ============================================================================
 -- FRESH BAKERY 販売管理システム - Database DDL Script (MySQL 8.0)
--- Generated from: 成果物_PROJECT 2.xlsx (Version 1.0)
+-- Generated from: 成果物_PROJECT 2_3.xlsx (Full 8 Tables)
+-- Database: bake_db (Aiven Cloud MySQL 8.0)
 -- ============================================================================
 
 USE bake_db;
@@ -30,9 +31,9 @@ CREATE TABLE IF NOT EXISTS products (
     product_name      VARCHAR(50)  NOT NULL COMMENT '商品名',
     product_name_kana VARCHAR(100) NOT NULL COMMENT '商品名かな（ひらがな検索用）',
     price             INT          NOT NULL COMMENT '価格（税込・円）',
-    is_alcohol        TINYINT   NOT NULL DEFAULT 0 COMMENT 'アルコールフラグ（1=アルコール）',
+    is_alcohol        TINYINT      NOT NULL DEFAULT 0 COMMENT 'アルコールフラグ（1=アルコール）',
     description       VARCHAR(200) NULL DEFAULT NULL COMMENT '商品説明',
-    image_path        VARCHAR(255) NULL DEFAULT NULL COMMENT '画像パス',
+    image_path        VARCHAR(255) NULL DEFAULT NULL COMMENT '画像パス（CSS Spriteクラス名）',
     sold_out_date     DATE         NULL DEFAULT NULL COMMENT '売切日（ドリンクのみ使用）',
     sort_order        INT          NOT NULL DEFAULT 0 COMMENT '表示順',
     created_at        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '作成日時',
@@ -62,24 +63,7 @@ CREATE TABLE IF NOT EXISTS daily_stocks (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='日別在庫';
 
 -- ----------------------------------------------------------------------------
--- 4. stock_ins (入庫履歴)
--- ----------------------------------------------------------------------------
-CREATE TABLE IF NOT EXISTS stock_ins (
-    stock_in_id BIGINT   NOT NULL AUTO_INCREMENT COMMENT '入庫ID',
-    stock_date  DATE     NOT NULL COMMENT '入庫日（営業日）',
-    product_id  INT      NOT NULL COMMENT '商品ID（パンのみ対象）',
-    quantity    INT      NOT NULL COMMENT '入庫数（1〜30）',
-    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '入庫日時',
-    PRIMARY KEY (stock_in_id),
-    INDEX idx_stock_ins_date_product (stock_date, product_id),
-    CONSTRAINT chk_stock_ins_quantity CHECK (quantity BETWEEN 1 AND 30),
-    CONSTRAINT fk_stock_ins_product
-        FOREIGN KEY (product_id) REFERENCES products (product_id)
-        ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='入庫履歴';
-
--- ----------------------------------------------------------------------------
--- 5. orders (注文)
+-- 4. orders (注文)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS orders (
     order_id         BIGINT      NOT NULL AUTO_INCREMENT COMMENT '注文ID',
@@ -111,7 +95,7 @@ CREATE TABLE IF NOT EXISTS orders (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='注文';
 
 -- ----------------------------------------------------------------------------
--- 6. order_details (注文明細)
+-- 5. order_details (注文明細)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS order_details (
     order_detail_id BIGINT      NOT NULL AUTO_INCREMENT COMMENT '注文明細ID',
@@ -139,7 +123,7 @@ CREATE TABLE IF NOT EXISTS order_details (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='注文明細';
 
 -- ----------------------------------------------------------------------------
--- 7. refunds (返金)
+-- 6. refunds (返金)
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS refunds (
     refund_id     BIGINT       NOT NULL AUTO_INCREMENT COMMENT '返金ID',
@@ -158,6 +142,35 @@ CREATE TABLE IF NOT EXISTS refunds (
         FOREIGN KEY (order_id) REFERENCES orders (order_id)
         ON UPDATE RESTRICT ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='返金';
+
+-- ----------------------------------------------------------------------------
+-- 7. stock_ins (入庫履歴) -- đặt sau orders vì có FK order_id -> orders
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS stock_ins (
+    stock_in_id   BIGINT      NOT NULL AUTO_INCREMENT COMMENT '入庫ID',
+    stock_date    DATE        NOT NULL COMMENT '入庫日（営業日）',
+    product_id    INT         NOT NULL COMMENT '商品ID（パンのみ対象）',
+    stock_in_type VARCHAR(20) NOT NULL DEFAULT 'FACTORY' COMMENT '入庫区分（FACTORY／CANCEL_RESTORE／REFUND_RESTORE）',
+    order_id      BIGINT      NULL DEFAULT NULL COMMENT '注文ID（戻し元の注文。FACTORY時はNULL、戻し時はNOT NULL）',
+    quantity      INT         NOT NULL COMMENT '入庫数（FACTORY: 1〜30／戻し: 1以上）',
+    created_at    DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '入庫日時',
+    PRIMARY KEY (stock_in_id),
+    INDEX idx_stock_ins_date_product (stock_date, product_id),
+    INDEX idx_stock_ins_order (order_id),
+    CONSTRAINT chk_stock_ins_type
+        CHECK (stock_in_type IN ('FACTORY', 'CANCEL_RESTORE', 'REFUND_RESTORE')),
+    CONSTRAINT chk_stock_ins_quantity
+        CHECK (
+            (stock_in_type = 'FACTORY' AND quantity BETWEEN 1 AND 30)
+            OR (stock_in_type IN ('CANCEL_RESTORE', 'REFUND_RESTORE') AND quantity >= 1)
+        ),
+    CONSTRAINT fk_stock_ins_product
+        FOREIGN KEY (product_id) REFERENCES products (product_id)
+        ON UPDATE RESTRICT ON DELETE RESTRICT,
+    CONSTRAINT fk_stock_ins_order
+        FOREIGN KEY (order_id) REFERENCES orders (order_id)
+        ON UPDATE RESTRICT ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='入庫履歴';
 
 -- ----------------------------------------------------------------------------
 -- 8. order_sequences (注文採番)

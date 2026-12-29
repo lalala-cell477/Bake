@@ -10,6 +10,7 @@
 }
 
 .dlg-box {
+  text-align: center;
   width: 100%;
   max-width: var(--modal-s);
   background: var(--color-surface);
@@ -43,6 +44,29 @@
 
 .dlg-actions {
   display: flex;
-  justify-content: flex-end;
   gap: 12px;
+}
+
+.dlg-actions .btn {
+  flex: 1;
+}
+
+.dlg-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+  border-radius: var(--radius-full);
+}
+
+.dlg-icon-danger {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.dlg-icon-primary {
+  background: var(--color-success-bg);
+  color: var(--color-success-text);
 }
